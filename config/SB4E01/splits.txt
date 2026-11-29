@@ -3557,7 +3557,7 @@ Game/Enemy/Grapyon.cpp:
 	.sdata2     start:0x807DA488 end:0x807DA4D8
 
 Game/Enemy/HammerBros.cpp:
-	.text       start:0x80186430 end:0x80188980 align:16
+	.text       start:0x80186430 end:0x80188930 align:16
 	.ctors      start:0x8064411C end:0x80644120
 	.data       start:0x80687268 end:0x806875E0
 	.bss        start:0x80728FE0 end:0x80728FF8
@@ -3566,7 +3566,7 @@ Game/Enemy/HammerBros.cpp:
 	.sbss2      start:0x807E3028 end:0x807E3030
 
 Game/Enemy/HammerBrosHammer.cpp:
-	.text       start:0x80188980 end:0x80189850 align:16
+	.text       start:0x80188930 end:0x80189850 align:16
 	.ctors      start:0x80644120 end:0x80644124
 	.rodata     start:0x80648278 end:0x80648280
 	.data       start:0x806875E0 end:0x80687640
