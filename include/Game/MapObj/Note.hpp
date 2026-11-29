@@ -34,13 +34,15 @@ public:
     /// @brief The parent `NoteFairy` that this note was spawned from.
     /* 0x90 */ NoteFairy* mNoteFairy;
 
-    /* 0x94 */ TVec3f _94;
+    /// @brief The position of the `Note` at the time it's initiated.
+    /* 0x94 */ TVec3f mStartPosition;
+
     /* 0xA0 */ TVec3f mRailDirection;
 
     /// @brief The amount of steps it takes for the note to disappear.
     /* 0xAC */ s32 mCounter;
 
-    /* 0xB0 */ f32 _B0;
+    /* 0xB0 */ f32 mCurFrame;
 
     /// @brief Whether the countdown is currently active.
     /* 0xB4 */ bool mIsCountdown;

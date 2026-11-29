@@ -32,13 +32,13 @@ namespace NrvNote {
 };  // namespace NrvNote
 
 Note::Note(const char* pName, const TVec3f& rRailDirection, NoteFairy* pNoteFairy)
-    : LiveActor(pName), mNoteFairy(pNoteFairy), _94(0.0f, 0.0f, 0.0f), mRailDirection(rRailDirection), mCounter(), _B0(), mIsCountdown(),
+    : LiveActor(pName), mNoteFairy(pNoteFairy), mStartPosition(0.0f, 0.0f, 0.0f), mRailDirection(rRailDirection), mCounter(), mCurFrame(), mIsCountdown(),
       mFlashCtrl() {
 }
 
 void Note::init(const JMapInfoIter& rIter) {
     MR::createSceneObj(SceneObj_NoteGroup);
-    _94.set(mPosition);
+    mStartPosition.set(mPosition);
     MR::initActor(this, "Note", false);
     MR::connectToSceneNoSilhouettedMapObjStrongLight(this);
     initHitSensor(1);
@@ -66,8 +66,7 @@ void Note::startCountDown() {
 void Note::exeWait() {
     if (MR::isFirstStep(this)) {
         MR::startBrk(this, "Note");
-        f32 frameMax = MR::getBrkFrameMax(this, "Note");
-        MR::setBrkFrame(this, MR::repeat(_B0, 0.0f, frameMax));
+        MR::setBrkFrame(this, MR::repeat(mCurFrame, 0.0f, MR::getBrkFrameMax(this, "Note")));
     }
 
     if (mIsCountdown) {
@@ -118,9 +117,11 @@ void Note::control() {
 void Note::calcAndSetBaseMtx() {
     TPos3f mtxUpFront;
     MR::makeMtxUpFront(&mtxUpFront, -mGravity, mRailDirection);
+
     Mtx mtxRotateY;
     f32 groupRotation = MR::getSceneObj< NoteGroup >(SceneObj_NoteGroup)->mRotation;
     MR::makeMtxRotateY(mtxRotateY, groupRotation);
+    
     MR::multMtx(mtxUpFront, mtxRotateY, mtxUpFront);
     mtxUpFront.setTrans(mPosition);
     MR::setBaseTRMtx(this, mtxUpFront);
