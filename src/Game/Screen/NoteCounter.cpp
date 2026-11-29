@@ -69,8 +69,7 @@ void NoteCounter::add() {
     mNoteAddNum++;
 
     if (mNoteAddNum >= mNoteNum) {
-        HitSensor* pReceiver = MR::getMessageSensor();
-        mHost->receiveMessage(ACTMES_SUCCESS, MR::getMessageSensor(), pReceiver);
+        mHost->receiveMessage(ACTMES_SUCCESS, MR::getMessageSensor(), MR::getMessageSensor());
     }
 
     tryEndDisp();
