@@ -38,15 +38,21 @@ Note::Note(const char* pName, const TVec3f& rRailDirection, NoteFairy* pNoteFair
 
 void Note::init(const JMapInfoIter& rIter) {
     MR::createSceneObj(SceneObj_NoteGroup);
+
     mStartPosition.set(mPosition);
+
     MR::initActor(this, "Note", false);
     MR::connectToSceneNoSilhouettedMapObjStrongLight(this);
+
     initHitSensor(1);
     MR::addHitSensorMapObj(this, "Body", 8, ::sBodySensorRadius, TVec3f(0.0f, 0.0f, 0.0f));
+
     initEffectKeeper(0, nullptr, false);
     initSound(4, "Note");
     initNerve(GET_NERVE(Note, NoteNrvWait));
+
     mFlashCtrl = new FlashingCtrl(this, true);
+
     MR::calcGravityAndDropShadowVector(this, &mGravity, nullptr, 0);
 
     if (MR::isNearZero(mGravity)) {
@@ -54,8 +60,11 @@ void Note::init(const JMapInfoIter& rIter) {
     }
 
     MR::initShadowVolumeSphere(this, ::sShadowRadius);
+
     MR::turnVecToPlane(&mRailDirection, mRailDirection, mGravity);
+
     MR::invalidateClipping(this);
+
     makeActorDead();
 }
 
@@ -83,6 +92,7 @@ void Note::exeCountDown() {
         MR::emitEffect(this, "Vanish");
         MR::startActionSound(this, "OjMusicalNoteBreak");
         MR::failureNoteCollection();
+
         kill();
     }
 }
@@ -91,7 +101,9 @@ void Note::exeFlyUp() {
     if (MR::isFirstStep(this)) {
         mVelocity.set(mGravity);
         mVelocity.scale(-::sFlyUpSpeed);
+
         MR::invalidateHitSensors(this);
+
         mFlashCtrl->end();
     }
 
@@ -131,7 +143,9 @@ void Note::attackSensor(HitSensor* pSender, HitSensor* pReceiver) {
     if (MR::isSensorPlayerOrRide(pReceiver) && !MR::isSensorGhost(pReceiver) && !isNerve(GET_NERVE(Note, NoteNrvFlyUp))) {
         MR::emitEffect(this, "Get");
         MR::addNoteToCounter();
+
         mNoteFairy->setLastGotNote(this);
+        
         setNerve(GET_NERVE(Note, NoteNrvFlyUp));
     }
 }
