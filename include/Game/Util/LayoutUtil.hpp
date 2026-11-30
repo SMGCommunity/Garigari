@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Game/Screen/LayoutCoreUtil.hpp"
-#include "Game/Screen/LayoutPaneCtrl.hpp"
 
 class LayoutActor;
 class LayoutHolder;
+class LayoutPaneCtrl;
 
 namespace nw4r {
     namespace lyt {
