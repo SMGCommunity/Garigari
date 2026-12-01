@@ -118,7 +118,7 @@ void NoteCounter::tryEndDisp() {
     }
 }
 
-void MR::declareNoteMaxMaxAndMelodyToCounter(LiveActor* pHost, s32 noteNum, s32 melodyNum, f32 railLength) {
+void MR::declareNoteNumMaxAndMelodyToCounter(LiveActor* pHost, s32 noteNum, s32 melodyNum, f32 railLength) {
     MR::getGameSceneLayoutHolder()->mNoteCounter->declareNoteNumMaxAndMelody(pHost, noteNum, melodyNum, railLength);
 }
 
