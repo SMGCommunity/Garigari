@@ -42,7 +42,7 @@ public:
 };
 
 namespace MR {
-    void declareNoteMaxMaxAndMelodyToCounter(LiveActor* pHost, s32 noteNum, s32 melodyNum, f32 railLength);
+    void declareNoteNumMaxAndMelodyToCounter(LiveActor* pHost, s32 noteNum, s32 melodyNum, f32 railLength);
     void addNoteToCounter();
     void failureNoteCollection();
 };  // namespace MR
