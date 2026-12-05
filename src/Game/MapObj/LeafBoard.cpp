@@ -2,6 +2,7 @@
 #include "Game/LiveActor/Nerve.hpp"
 #include "Game/Map/WaterInfo.hpp"
 #include "Game/Util/ActionSoundUtil.hpp"
+#include "Game/Util/ActorAnimUtil.hpp"
 #include "Game/Util/ActorInitUtil.hpp"
 #include "Game/Util/ActorMovementUtil.hpp"
 #include "Game/Util/ActorSensorUtil.hpp"
@@ -13,19 +14,11 @@
 #include "Game/Util/MapUtil.hpp"
 #include "Game/Util/MathUtil.hpp"
 #include "Game/Util/MtxUtil.hpp"
-#include "JSystem/JGeometry/TVec.hpp"
+#include "Game/Util/PlayerUtil.hpp"
+#include <decomp.h>
 
-namespace {
-    static const f32 sMinMoveFast = 16.0f;
-    static const f32 sMinMoveMiddle = 8.0f;
-    static const f32 sMinMoveMidHigh = 13.0f;
-    static const f32 sMinMoveSlow = 1.0f;
-    static const f32 sMinMoveWind = 22.0f;
-    static const f32 sMaxPitch = 1.0f;
-    static const f32 sMinPitch = 0.1f;
-    static const f32 sPitchScale = 1000.0f;
-    static const f32 sRotateRate = 0.03f;
-};
+EXTERN_UNKNOWN_FUNC(void, 8000E670, TVec3f*, LiveActor*, const TVec3f&, bool)
+EXTERN_UNKNOWN_FUNC(f32, 800124F0, LiveActor*, const TVec3f&)
 
 bool calcBounce(LeafBoard* pLeafBoard, const char* pShadowName, f32 num1, f32 num2, f32 num3) {
     f32 scaleGravity = 100000.0f;
@@ -66,7 +59,7 @@ namespace NrvLeafBoard {
 };  // namespace NrvLeafBoard
 
 LeafBoard::LeafBoard(const char* pName)
-    : LiveActor(pName), mRotateQuat(0.0f, 0.0f, 0.0f, 1.0f), _D0(0.0f, 1.0f, 0.0f), _DC(), _E0(), _E4(), mShadowPos(0.0f, 0.0f, 0.0f),
+    : LiveActor(pName), mRotateQuat(0.0f, 0.0f, 0.0f, 1.0f), mUp(0.0f, 1.0f, 0.0f), mPlayerPos(0.0f, 0.0f, 0.0f), mShadowPos(0.0f, 0.0f, 0.0f),
       mShadowNormal(0.0f, 1.0f, 0.0f), mShadowAlpha(), _104(), _108() {
     mMtx.identity();
 }
@@ -105,7 +98,7 @@ void LeafBoard::control() {
         _104--;
     }
 
-    MR::turnQuatYDirRate(&mRotateQuat, mRotateQuat, _D0, ::sRotateRate);
+    MR::turnQuatYDirRate(&mRotateQuat, mRotateQuat, mUp, 0.03f);
 
     updateShadow();
 
@@ -142,47 +135,144 @@ void LeafBoard::calcAndSetBaseMtx() {
 void LeafBoard::startSound() {
     f32 velocityLength = MR::calcVelocityLength(this);
 
-    if (velocityLength <= ::sMinMoveMiddle) {
+    if (velocityLength <= 8.0f) {
         MR::startActionSound(this, "Waiting");
     }
 
-    if (velocityLength > ::sMinMoveSlow && velocityLength < 16.0f) {
+    if (velocityLength > 1.0f && velocityLength < 16.0f) {
         f32 linerValue;
-        if (velocityLength < ::sMinMoveMidHigh) {
-            linerValue = MR::getLinerValueFromMinMax(velocityLength, ::sMinMoveSlow, ::sMinMoveMiddle, 0.1f, 1.0f);
+        if (velocityLength < 13.0f) {
+            linerValue = MR::getLinerValueFromMinMax(velocityLength, 1.0f, 8.0f, 0.1f, 1.0f);
         } else {
-            linerValue = MR::getLinerValueFromMinMax(velocityLength, ::sMinMoveMidHigh, 16.0f, 1.0f, 0.0f);
+            linerValue = MR::getLinerValueFromMinMax(velocityLength, 13.0f, 16.0f, 1.0f, 0.0f);
         }
 
-        MR::startActionSound(this, "MoveSlow", ::sPitchScale * linerValue);
+        MR::startActionSound(this, "MoveSlow", 1000.0f * linerValue);
     }
 
-    if (velocityLength > ::sMinMoveMiddle) {
-        MR::startActionSound(this, "MoveMiddle", ::sPitchScale * MR::getLinerValueFromMinMax(velocityLength, ::sMinMoveMiddle, ::sMinMoveFast, ::sMinPitch, ::sMaxPitch));
+    if (velocityLength > 8.0f) {
+        MR::startActionSound(this, "MoveMiddle", 1000.0f * MR::getLinerValueFromMinMax(velocityLength, 8.0f, 16.0f, 0.1f, 1.0f));
     }
 
-    if (velocityLength > ::sMinMoveMidHigh) {
-        MR::startActionSound(this, "MoveMidHigh", ::sPitchScale * MR::getLinerValueFromMinMax(velocityLength, ::sMinMoveMidHigh, ::sMinMoveFast, ::sMinPitch, ::sMaxPitch));
+    if (velocityLength > 13.0f) {
+        MR::startActionSound(this, "MoveMidHigh", 1000.0f * MR::getLinerValueFromMinMax(velocityLength, 13.0f, 16.0f, 0.1f, 1.0f));
     }
 
-    if (velocityLength > ::sMinMoveFast) {
-        MR::startActionSound(this, "MoveFast", ::sPitchScale * MR::getLinerValueFromMinMax(velocityLength, ::sMinMoveFast, 27.0f, ::sMinPitch, ::sMaxPitch));
+    if (velocityLength > 16.0f) {
+        MR::startActionSound(this, "MoveFast", 1000.0f * MR::getLinerValueFromMinMax(velocityLength, 16.0f, 27.0f, 0.1f, 1.0f));
     }
 
-    if (velocityLength > ::sMinMoveWind) {
-        MR::startActionSound(this, "MoveWind", ::sPitchScale * MR::getLinerValueFromMinMax(velocityLength, ::sMinMoveWind, 50.0f, ::sMinPitch, ::sMaxPitch));
+    if (velocityLength > 22.0f) {
+        MR::startActionSound(this, "MoveWind", 1000.0f * MR::getLinerValueFromMinMax(velocityLength, 22.0f, 50.0f, 0.1f, 1.0f));
     }
 }
 
-void LeafBoard::driftWall() {
-    /*
-    r30: this
-    r31: "LeafBoard"
-    */
+bool LeafBoard::driftWall() {
     if (MR::isBindedWall(this)) {
-        // fn_800124F0(this, -MR::getWallNormal(this));
-        // I don't think I'll be able to continue decomping this until fn_800124F0 is figured out.
+        f32 f31 = fn_800124F0(this, -MR::getWallNormal(this));
+
+        if (f31 > 5.0f) {
+            MR::startAction(this, "Reaction");
+            MR::startHitReaction(this, "ぶつかり");
+            MR::startActionSound(this, "HitWall", 100.0f * f31);
+        }
     }
 
-    // a4
+    return MR::reboundVelocityFromEachCollision(this, 0.0f, 0.3f, 0.0f, 2.0f);
+}
+
+void LeafBoard::attackSensor(HitSensor* pSender, HitSensor* pReceiver) {
+    if (MR::isSensorType(pReceiver, ATYPE_LEAF_BOARD_BIND)) {
+        MR::sendMsgPushAndKillVelocityToTarget(this, pReceiver, pSender);
+    }
+}
+
+bool LeafBoard::receiveMsgPush(HitSensor* pSender, HitSensor* pReceiver) {
+    if (MR::isSensorEnemy(pSender) || MR::isSensorNpc(pSender) || MR::isSensorMapObj(pSender) || MR::isSensorRide(pSender)) {
+        f32 f31 = 6.0f;
+
+        if (MR::isSensorType(pSender, ATYPE_LEAF_BOARD_BIND)) {
+            f31 = 4.0f;
+        }
+
+        TVec3f horizon;
+        MR::calcSensorHorizonNormalize(&horizon, mGravity, pSender, pReceiver);
+
+        if (mVelocity.dot(horizon) < f31) {
+            MR::addVelocity(this, horizon * f31);
+        }
+
+        MR::startAction(this, "Reaction");
+        MR::startHitReaction(this, "ぶつかり");
+        MR::startActionSound(this, "HitWall", 800);
+        return true;
+    }
+
+    return false;
+}
+
+bool LeafBoard::receiveOtherMsg(u32 msg, HitSensor* pSender, HitSensor* pReceiver) {
+    if (MR::isMsgFloorTouch(msg)) {
+        mPlayerPos.set(*MR::getPlayerPos());
+        _108 = true;
+        _104 = 60;
+    }
+
+    return false;
+}
+
+void LeafBoard::exeWait() {
+    if (MR::isFirstStep(this)) {
+        MR::startAction(this, "Wait");
+    }
+
+    mUp.set(-mGravity);
+    calcBounce(this, nullptr, 40.0f, 0.2f, 50.0f);
+    MR::attenuateVelocity(this, 0.96f);
+
+    if (_104 > 0) {
+        setNerve(GET_NERVE(LeafBoard, LeafBoardNrvPlayerOn));
+    }
+}
+
+void LeafBoard::exePlayerOn() {
+    mUp.set(-mGravity);
+    calcBounce(this, nullptr, 100.0f, 0.4f, 40.0f);
+    MR::attenuateVelocity(this, 0.992f);
+    driftWall();
+
+    if (MR::isGreaterStep(this, 30)) {
+        setNerve(GET_NERVE(LeafBoard, LeafBoardNrvMove));
+    }
+}
+
+void LeafBoard::exeMove() {
+    TVec3f var_38 = -mGravity;
+    TVec3f var_2C(var_38);
+    f32 angle = 0.97f;
+    f32 f30 = 0.0f;
+    TVec3f var_20(f30, f30, f30);
+
+    if (_108) {
+        fn_8000E670(&var_20, this, mPlayerPos, false);
+        f30 = MR::normalize(var_20.length(), 100.0f, 150.0f);
+        angle = MR::getLinerValue(f30, 1.0f, 0.97f, 1.0f);
+
+        if (MR::normalizeOrZero(&var_20)) {
+            var_2C.set(var_38);
+        } else {
+            var_2C.set(var_20);
+        }
+    }
+
+    MR::turnVecToVecCos(&mUp, var_38, var_2C, angle, mGravity);
+    MR::addVelocity(this, (var_20 * 0.2f) * f30);
+    calcBounce(this, nullptr, 100.0f, 0.4f, 40.0f);
+    MR::attenuateVelocity(this, 0.992f);
+    driftWall();
+
+    if (_104 <= 0) {
+        MR::zeroVelocity(this);
+        setNerve(GET_NERVE(LeafBoard, LeafBoardNrvWait));
+    }
 }

@@ -1,8 +1,7 @@
 #pragma once
 
 #include "Game/LiveActor/LiveActor.hpp"
-#include "JSystem/JGeometry/TMatrix.hpp"
-#include "JSystem/JGeometry/TVec.hpp"
+#include <JSystem/JGeometry/TMatrix.hpp>
 
 class LeafBoard : public LiveActor {
 public:
@@ -20,7 +19,7 @@ public:
 
     void updateShadow();
     void startSound();
-    void driftWall();
+    bool driftWall();
 
     void exeWait();
     void exePlayerOn();
@@ -28,10 +27,8 @@ public:
 
     /* 0x090 */ TPos3f mMtx;
     /* 0x0C0 */ TQuat4f mRotateQuat;
-    /* 0x0D0 */ TVec3f _D0;
-    /* 0x0DC */ f32 _DC;
-    /* 0x0E0 */ f32 _E0;
-    /* 0x0E4 */ f32 _E4;
+    /* 0x0D0 */ TVec3f mUp;
+    /* 0x0DC */ TVec3f mPlayerPos;
     /* 0x0E8 */ TVec3f mShadowPos;
     /* 0x0F4 */ TVec3f mShadowNormal;
     /* 0x100 */ f32 mShadowAlpha;
