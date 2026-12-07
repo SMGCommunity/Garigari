@@ -18,11 +18,11 @@ public:
     virtual void control();
 
     /// @brief The time in frames to be elapsed before SW_A gets activated or deactivated.
-    /* 0x90 */ s32 mWaitFrames;
+    /* 0x90 */ s32 mTimeLimit;
 
     /// @brief The number of frames still left on the timer before SW_A gets activated or deactivated. If the timer hasn't started yet, this value is
     /// -1. One the timer has elapsed, this value is 0.
-    /* 0x94 */ s32 mRemainingFrames;
+    /* 0x94 */ s32 mTimeLeft;
 
     /// @brief If set, SW_A will be deactivated instead of getting activated.
     /* 0x98 */ bool mNegateOutput;
