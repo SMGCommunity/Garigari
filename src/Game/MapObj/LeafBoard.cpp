@@ -17,50 +17,52 @@
 #include "Game/Util/PlayerUtil.hpp"
 #include <decomp.h>
 
-EXTERN_UNKNOWN_FUNC(void, 8000E670, TVec3f*, LiveActor*, const TVec3f&, bool)
-EXTERN_UNKNOWN_FUNC(f32, 800124F0, LiveActor*, const TVec3f&)
-
-bool calcBounce(LeafBoard* pLeafBoard, const char* pShadowName, f32 num1, f32 num2, f32 num3) {
-    f32 scaleGravity = 100000.0f;
-    bool ignoreShadowProjectionLength = false;
-    TVec3f position;
-    position.set(pLeafBoard->mPosition + pLeafBoard->mGravity * num1);
-    WaterInfo waterInfo;
-
-    if (MR::getWaterAreaObj(&waterInfo, position) && MR::getWaterAreaInfo(&waterInfo, position, pLeafBoard->mGravity, false)) {
-        ignoreShadowProjectionLength = true;
-        scaleGravity = num1 - waterInfo.mCamWaterDepth;
-    }
-
-    if (pShadowName != nullptr) {
-        if (MR::isShadowProjected(pLeafBoard, pShadowName)) {
-            f32 shadowProjectionLength = MR::getShadowProjectionLength(pLeafBoard, pShadowName);
-            if (!ignoreShadowProjectionLength || shadowProjectionLength < scaleGravity) {
-                scaleGravity = shadowProjectionLength;
-            }
-        }
-    } else if (MR::isShadowProjectedAny(pLeafBoard)) {
-        f32 shadowProjectionLength = MR::getShadowNearProjectionLength(pLeafBoard);
-        if (!ignoreShadowProjectionLength || shadowProjectionLength < scaleGravity) {
-            scaleGravity = shadowProjectionLength;
-        }
-    }
-
-    scaleGravity -= num1;
-
-    MR::addVelocityToGravity(pLeafBoard, num2 * MR::normalizeAbs(scaleGravity, -num3, num3));
-    return true;
-}
-
 namespace NrvLeafBoard {
     NEW_NERVE(LeafBoardNrvWait, LeafBoard, Wait);
     NEW_NERVE(LeafBoardNrvPlayerOn, LeafBoard, PlayerOn);
     NEW_NERVE(LeafBoardNrvMove, LeafBoard, Move);
 };  // namespace NrvLeafBoard
 
+EXTERN_UNKNOWN_FUNC(void, 8000E670, TVec3f*, LiveActor*, const TVec3f&, bool)
+EXTERN_UNKNOWN_FUNC(f32, 800124F0, LiveActor*, const TVec3f&)
+
+namespace {
+    bool calcBounce(LeafBoard* pLeafBoard, const char* pShadowName, f32 num1, f32 num2, f32 num3) {
+        f32 scaleGravity = 100000.0f;
+        bool ignoreShadowProjectionLength = false;
+        TVec3f position;
+        position.set(pLeafBoard->mPosition + pLeafBoard->mGravity * num1);
+        WaterInfo waterInfo;
+
+        if (MR::getWaterAreaObj(&waterInfo, position) && MR::getWaterAreaInfo(&waterInfo, position, pLeafBoard->mGravity, false)) {
+            ignoreShadowProjectionLength = true;
+            scaleGravity = num1 - waterInfo.mCamWaterDepth;
+        }
+
+        if (pShadowName != nullptr) {
+            if (MR::isShadowProjected(pLeafBoard, pShadowName)) {
+                f32 shadowProjectionLength = MR::getShadowProjectionLength(pLeafBoard, pShadowName);
+                if (!ignoreShadowProjectionLength || shadowProjectionLength < scaleGravity) {
+                    scaleGravity = shadowProjectionLength;
+                }
+            }
+        } else if (MR::isShadowProjectedAny(pLeafBoard)) {
+            f32 shadowProjectionLength = MR::getShadowNearProjectionLength(pLeafBoard);
+            if (!ignoreShadowProjectionLength || shadowProjectionLength < scaleGravity) {
+                scaleGravity = shadowProjectionLength;
+            }
+        }
+
+        scaleGravity -= num1;
+
+        MR::addVelocityToGravity(pLeafBoard, num2 * MR::normalizeAbs(scaleGravity, -num3, num3));
+        return true;
+    }
+};  // namespace
+
 LeafBoard::LeafBoard(const char* pName)
     : LiveActor(pName), mRotateQuat(0.0f, 0.0f, 0.0f, 1.0f), mUp(0.0f, 1.0f, 0.0f), mPlayerPos(0.0f, 0.0f, 0.0f), mShadowPos(0.0f, 0.0f, 0.0f),
-      mShadowNormal(0.0f, 1.0f, 0.0f), mShadowAlpha(), _104(), _108() {
+      mShadowNormal(0.0f, 1.0f, 0.0f), mShadowAlpha(), mOnTimer(), mIsPlayerOnBoard() {
     mMtx.identity();
 }
 
@@ -92,10 +94,10 @@ void LeafBoard::initAfterPlacement() {
 }
 
 void LeafBoard::control() {
-    _108 = false;
+    mIsPlayerOnBoard = false;
 
-    if (_104 > 0) {
-        _104--;
+    if (mOnTimer > 0) {
+        mOnTimer--;
     }
 
     MR::turnQuatYDirRate(&mRotateQuat, mRotateQuat, mUp, 0.03f);
@@ -189,17 +191,17 @@ void LeafBoard::attackSensor(HitSensor* pSender, HitSensor* pReceiver) {
 
 bool LeafBoard::receiveMsgPush(HitSensor* pSender, HitSensor* pReceiver) {
     if (MR::isSensorEnemy(pSender) || MR::isSensorNpc(pSender) || MR::isSensorMapObj(pSender) || MR::isSensorRide(pSender)) {
-        f32 f31 = 6.0f;
+        f32 scale = 6.0f;
 
         if (MR::isSensorType(pSender, ATYPE_LEAF_BOARD_BIND)) {
-            f31 = 4.0f;
+            scale = 4.0f;
         }
 
         TVec3f horizon;
         MR::calcSensorHorizonNormalize(&horizon, mGravity, pSender, pReceiver);
 
-        if (mVelocity.dot(horizon) < f31) {
-            MR::addVelocity(this, horizon * f31);
+        if (mVelocity.dot(horizon) < scale) {
+            MR::addVelocity(this, horizon * scale);
         }
 
         MR::startAction(this, "Reaction");
@@ -214,8 +216,8 @@ bool LeafBoard::receiveMsgPush(HitSensor* pSender, HitSensor* pReceiver) {
 bool LeafBoard::receiveOtherMsg(u32 msg, HitSensor* pSender, HitSensor* pReceiver) {
     if (MR::isMsgFloorTouch(msg)) {
         mPlayerPos.set(*MR::getPlayerPos());
-        _108 = true;
-        _104 = 60;
+        mIsPlayerOnBoard = true;
+        mOnTimer = 60;
     }
 
     return false;
@@ -227,17 +229,17 @@ void LeafBoard::exeWait() {
     }
 
     mUp.set(-mGravity);
-    calcBounce(this, nullptr, 40.0f, 0.2f, 50.0f);
+    ::calcBounce(this, nullptr, 40.0f, 0.2f, 50.0f);
     MR::attenuateVelocity(this, 0.96f);
 
-    if (_104 > 0) {
+    if (mOnTimer > 0) {
         setNerve(GET_NERVE(LeafBoard, LeafBoardNrvPlayerOn));
     }
 }
 
 void LeafBoard::exePlayerOn() {
     mUp.set(-mGravity);
-    calcBounce(this, nullptr, 100.0f, 0.4f, 40.0f);
+    ::calcBounce(this, nullptr, 100.0f, 0.4f, 40.0f);
     MR::attenuateVelocity(this, 0.992f);
     driftWall();
 
@@ -247,31 +249,31 @@ void LeafBoard::exePlayerOn() {
 }
 
 void LeafBoard::exeMove() {
-    TVec3f var_38 = -mGravity;
-    TVec3f var_2C(var_38);
+    TVec3f from = -mGravity;
+    TVec3f to(from);
     f32 angle = 0.97f;
-    f32 f30 = 0.0f;
-    TVec3f var_20(f30, f30, f30);
+    f32 scaleVelocity = 0.0f;
+    TVec3f playerDir(0.0f, 0.0f, 0.0f);
 
-    if (_108) {
-        fn_8000E670(&var_20, this, mPlayerPos, false);
-        f30 = MR::normalize(var_20.length(), 100.0f, 150.0f);
-        angle = MR::getLinerValue(f30, 1.0f, 0.97f, 1.0f);
+    if (mIsPlayerOnBoard) {
+        fn_8000E670(&playerDir, this, mPlayerPos, false);
+        scaleVelocity = MR::normalize(playerDir.length(), 100.0f, 150.0f);
+        angle = MR::getLinerValue(scaleVelocity, 1.0f, 0.97f, 1.0f);
 
-        if (MR::normalizeOrZero(&var_20)) {
-            var_2C.set(var_38);
+        if (MR::normalizeOrZero(&playerDir)) {
+            to.set(from);
         } else {
-            var_2C.set(var_20);
+            to.set(playerDir);
         }
     }
 
-    MR::turnVecToVecCos(&mUp, var_38, var_2C, angle, mGravity);
-    MR::addVelocity(this, (var_20 * 0.2f) * f30);
-    calcBounce(this, nullptr, 100.0f, 0.4f, 40.0f);
+    MR::turnVecToVecCos(&mUp, from, to, angle, mGravity);
+    MR::addVelocity(this, playerDir * 0.2f * scaleVelocity);
+    ::calcBounce(this, nullptr, 100.0f, 0.4f, 40.0f);
     MR::attenuateVelocity(this, 0.992f);
     driftWall();
 
-    if (_104 <= 0) {
+    if (mOnTimer <= 0) {
         MR::zeroVelocity(this);
         setNerve(GET_NERVE(LeafBoard, LeafBoardNrvWait));
     }

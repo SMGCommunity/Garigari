@@ -32,6 +32,6 @@ public:
     /* 0x0E8 */ TVec3f mShadowPos;
     /* 0x0F4 */ TVec3f mShadowNormal;
     /* 0x100 */ f32 mShadowAlpha;
-    /* 0x104 */ s32 _104;
-    /* 0x108 */ bool _108;
+    /* 0x104 */ s32 mOnTimer;
+    /* 0x108 */ bool mIsPlayerOnBoard;
 };
