@@ -16,6 +16,7 @@ enum {
 };
 
 enum {
+    ATYPE_LEAF_BOARD_BIND = 0x34,
     ATYPE_QUESTION_COIN_BIND = 0x66,
 };
 
