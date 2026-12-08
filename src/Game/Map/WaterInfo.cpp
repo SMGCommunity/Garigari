@@ -17,7 +17,6 @@ void WaterInfo::clear() {
     _4 = 0.0f;
 
     mSurfacePos.zero();
-    
     mSurfaceNormal.set(0.0f, 1.0f, 0.0f);
 
     mWaveHeight = 0.0f;
@@ -25,7 +24,6 @@ void WaterInfo::clear() {
     mStreamVec.zero();
 
     mEdgeDistance = -1.0f;
-    
     mEdgePos.zero();
 
     mWaterArea = nullptr;
