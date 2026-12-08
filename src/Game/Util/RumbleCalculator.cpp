@@ -43,5 +43,5 @@ RumbleCalculatorCosMultLinear::RumbleCalculatorCosMultLinear(f32 frequency, f32 
 }
 
 void RumbleCalculatorCosMultLinear::calcValues(TVec3f* pDst, const TVec3f& rPhases) {
-    pDst->set<f32>(JMACosRadian(rPhases.x), JMACosRadian(rPhases.y), JMACosRadian(rPhases.z));
+    pDst->set< f32 >(JMACosRadian(rPhases.x), JMACosRadian(rPhases.y), JMACosRadian(rPhases.z));
 }
