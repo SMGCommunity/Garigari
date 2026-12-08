@@ -1,4 +1,5 @@
 #include "Game/Util/RumbleCalculator.hpp"
+#include "Game/Util/MathUtil.hpp"
 
 RumbleCalculator::RumbleCalculator(f32 frequency, f32 phaseOffset, f32 amplitude, u32 duration)
     : mTimeElapsed(duration), mDuration(duration), _C(0.0f, 0.0f, 0.0f), mFrequency(frequency), mPhaseOffset(phaseOffset), mAmplitude(amplitude) {
@@ -14,13 +15,6 @@ void RumbleCalculator::start(u32 num) {
 }
 
 void RumbleCalculator::calc() {
-    // FIXME
-    // decomp.me: https://decomp.me/scratch/RqBTt
-    // At instruction 0x84, f3 and f1 are being multiplied in the wrong order, and I have no clue why.
-    // f3 is supposed to contain progress, and f1 is supposed to contain TWO_PI.
-    // I EXPLICITLY wrote progress * TWO_PI in my code, so this should compile to fmuls f1, f3, f1, right?
-    // But INSTEAD, it acts as if I wrote TWO_PI * progress and compiles as fmuls f1, f1, f3.
-
     if (!isRumbling()) {
         _C.zero();
         return;
@@ -30,7 +24,7 @@ void RumbleCalculator::calc() {
     f32 attenuation = 1.0f + -progress;
 
     TVec3f phases;
-    phases.x = mFrequency * (progress * TWO_PI);
+    phases.x = mFrequency * (progress * MR::pi2());
     phases.y = phases.x + mPhaseOffset;
     phases.z = phases.y + mPhaseOffset;
     calcValues(&_C, phases);
@@ -49,9 +43,5 @@ RumbleCalculatorCosMultLinear::RumbleCalculatorCosMultLinear(f32 frequency, f32 
 }
 
 void RumbleCalculatorCosMultLinear::calcValues(TVec3f* pDst, const TVec3f& rPhases) {
-    // FIXME
-    // decomp.me: https://decomp.me/scratch/QQa9j
-    // TVec3f::set is being inlined, but it shouldn't be.
-
-    pDst->set(JMACosRadian(rPhases.x), JMACosRadian(rPhases.y), JMACosRadian(rPhases.z));
+    pDst->set<f32>(JMACosRadian(rPhases.x), JMACosRadian(rPhases.y), JMACosRadian(rPhases.z));
 }
