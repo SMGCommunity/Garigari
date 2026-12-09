@@ -30,6 +30,7 @@ namespace MR {
     void makeMtxUpNoSupportPos(TPos3f*, const TVec3f&, const TVec3f&);
     void makeMtxFrontNoSupport(TPos3f*, const TVec3f&);
     void makeMtxFrontNoSupportPos(TPos3f*, const TVec3f&, const TVec3f&);
+    void makeMtxMoment(TPos3f*, const TVec3f&);
     void setMtxTrans(MtxPtr, f32, f32, f32);
     void addTransMtx(MtxPtr, const TVec3f&);
     void addTransMtxLocal(MtxPtr, const TVec3f&);
