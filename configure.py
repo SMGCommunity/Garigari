@@ -2280,7 +2280,7 @@ config.libs = [
             Object(NonMatching, "Game/Screen/StarPointerGuidance.cpp"),
             Object(NonMatching, "Game/Screen/StarPointerLayout.cpp"),
             Object(NonMatching, "Game/Screen/StarPointerTarget.cpp"),
-            Object(NonMatching, "Game/Screen/StartCountdownLayout.cpp"),
+            Object(Matching, "Game/Screen/StartCountdownLayout.cpp"),
             Object(NonMatching, "Game/Screen/StoryBookText.cpp"),
             Object(NonMatching, "Game/Screen/SubMeterLayout.cpp"),
             Object(NonMatching, "Game/Screen/SuddenDeathMeter.cpp"),

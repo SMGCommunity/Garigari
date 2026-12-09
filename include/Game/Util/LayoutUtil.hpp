@@ -61,6 +61,7 @@ namespace MR {
     void stopPaneAnim(LayoutActor*, const char*, u32);
     bool isAnimStopped(const LayoutActor*, u32);
     bool isPaneAnimStopped(const LayoutActor*, const char*, u32);
+    void emitEffect(LayoutActor*, const char*);
     bool isStep(const LayoutActor*, s32) NO_INLINE;
     bool isFirstStep(const LayoutActor*);
     bool isLessStep(const LayoutActor*, s32);
