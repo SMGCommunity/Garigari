@@ -1502,7 +1502,7 @@ config.libs = [
             Object(NonMatching, "Game/Map/SunshadeMapHolder.cpp"),
             Object(NonMatching, "Game/Map/SwitchSynchronizer.cpp"),
             Object(NonMatching, "Game/Map/SwitchWatcher.cpp"),
-            Object(NonMatching, "Game/Map/TimerSwitch.cpp"),
+            Object(Matching, "Game/Map/TimerSwitch.cpp"),
             Object(NonMatching, "Game/Map/WaterAreaHolder.cpp"),
             Object(Matching, "Game/Map/WaterInfo.cpp"),
             Object(NonMatching, "Game/Map/WaterPlant.cpp"),
