@@ -655,7 +655,7 @@ config.libs = [
             Object(NonMatching, "Game/Util/JointController.cpp"),
             Object(NonMatching, "Game/Util/JointRumbler.cpp"),
             Object(NonMatching, "Game/Util/PadRecorder.cpp"),
-            Object(NonMatching, "Game/Util/RumbleCalculator.cpp"),
+            Object(Matching, "Game/Util/RumbleCalculator.cpp"),
             Object(Matching, "Game/Util/SpringValue.cpp"),
             Object(NonMatching, "Game/Util/TriangleFilter.cpp"),
             Object(NonMatching, "Game/Util/TriggerChecker.cpp"),
