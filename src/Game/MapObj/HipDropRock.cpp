@@ -11,7 +11,6 @@
 #include "Game/Util/MathUtil.hpp"
 #include "Game/Util/MtxUtil.hpp"
 #include "Game/Util/ObjUtil.hpp"
-#include "revolution/types.h"
 
 namespace {
     static const s32 sStepToSwitchOn = 30;
@@ -33,15 +32,19 @@ void HipDropRock::init(const JMapInfoIter& rIter) {
     MR::initActor(this, rIter, "HipDropRock", false);
     HipDropRock::initBreakModel();
     MR::connectToSceneMapObjStrongLight(this);
+
     initHitSensor(2);
     MR::addBodyMessageSensorMapObj(this);
     MR::addHitSensor(this, "Launcher", 127, 3, 150.0f, TVec3f(0.0f, 100.0f, 0.0f));
     MR::initCollisionParts(this, "HipDropRock", getSensor("Body"), nullptr);
+
     initEffectKeeper(0, nullptr, false);
     initSound(2, "HipDropRock", nullptr, TVec3f(0.0f));
+
     MR::initUseStageSwitchWriteDead(this, rIter);
     MR::initUseStageSwitchWriteB(this, rIter);
     MR::useStageSwitchAwake(this, rIter);
+
     HipDropRock::initItem(rIter);
     MR::getJMapInfoArg7NoInit(rIter, &mHideRemains);
 
@@ -108,7 +111,7 @@ bool HipDropRock::receiveOtherMsg(u32 msg, HitSensor* pSender, HitSensor* pRecei
         return false;
     }
 
-    if (msg == 244) {
+    if (msg == ACTMES_LAUNCHER_BREAKABLE) {
         setNerve(GET_NERVE(HipDropRock, HipDropRockNrvBreak));
         return true;
     }

@@ -1,14 +1,16 @@
 #include "Game/LiveActor/HitSensor.hpp"
 #include "Game/LiveActor/LiveActor.hpp"
 #include "Game/LiveActor/ModelObj.hpp"
-#include "JSystem/JGeometry/TMatrix.hpp"
+#include <JSystem/JGeometry/TMatrix.hpp>
 
 class HipDropRock : public LiveActor {
 public:
     HipDropRock(const char* pName);
-    void init(const JMapInfoIter&);
-    bool receiveMsgPlayerAttack(unsigned long, HitSensor*, HitSensor*);
-    bool receiveOtherMsg(unsigned long, HitSensor*, HitSensor*);
+
+    virtual void init(const JMapInfoIter&);
+    virtual bool receiveMsgPlayerAttack(u32, HitSensor*, HitSensor*);
+    virtual bool receiveOtherMsg(u32, HitSensor*, HitSensor*);
+
     void initBreakModel();
     void initItem(const JMapInfoIter&);
     void appearItem();
