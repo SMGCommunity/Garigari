@@ -111,7 +111,7 @@ bool HipDropRock::receiveOtherMsg(u32 msg, HitSensor* pSender, HitSensor* pRecei
         return false;
     }
 
-    if (msg == ACTMES_LAUNCHER_BREAKABLE) {
+    if (msg == ACTMES_LAUNCHER_BREAK) {
         setNerve(GET_NERVE(HipDropRock, HipDropRockNrvBreak));
         return true;
     }
