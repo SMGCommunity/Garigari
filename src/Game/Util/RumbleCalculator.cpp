@@ -20,7 +20,7 @@ void RumbleCalculator::calc() {
         return;
     }
 
-    f32 progress = static_cast< f32 >(mTimeElapsed) / static_cast< f32 >(mDuration);
+    f32 progress = static_cast< f32 >(mTimeElapsed) / mDuration;
     f32 attenuation = 1.0f + -progress;
 
     TVec3f phases;
