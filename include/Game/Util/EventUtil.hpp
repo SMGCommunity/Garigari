@@ -129,6 +129,7 @@ namespace MR {
     bool isGalaxyCometEvent();
 
     // various unknown functions
+    void fn_80024F50();
 
     bool isGalaxyCompletedNoGreen(const char* pStageName);
     bool isGalaxyCompletedWithGreen(const char* pStageName);

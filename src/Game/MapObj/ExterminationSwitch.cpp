@@ -1,11 +1,13 @@
 #include "Game/MapObj/ExterminationSwitch.hpp"
 #include "Game/LiveActor/Nerve.hpp"
-#include "Game/LiveActor/LiveActorGroup.hpp"
 #include "Game/NameObj/NameObjFactory.hpp"
+#include "Game/Util/ActionSoundUtil.hpp"
 #include "Game/Util/ActorSwitchUtil.hpp"
+#include "Game/Util/EventUtil.hpp"
 #include "Game/Util/JMapUtil.hpp"
 #include "Game/Util/LiveActorUtil.hpp"
 #include "Game/Util/ObjUtil.hpp"
+#include "Game/Util/PlayerUtil.hpp"
 #include "Game/Util/SceneUtil.hpp"
 #include "Game/Util/ScreenUtil.hpp"
 #include "Game/Util/StringUtil.hpp"
@@ -17,10 +19,6 @@ namespace NrvExterminationSwitch {
     NEW_NERVE(ExterminationSwitchNrvAppearStar, ExterminationSwitch, AppearStar);
     NEW_NERVE(ExterminationSwitchNrvSwitchOn, ExterminationSwitch, SwitchOn);
 };
-
-namespace MR {
-    EXTERN_UNKNOWN_FUNC(void, 8005A310, s32);
-};  // namespace MR
 
 ExterminationSwitch::ExterminationSwitch(const char* pName) : LiveActor(pName), _94(), mActivationDelay(), mShowCounter() {
     if (MR::isEqualString(pName, "全滅監視チェッカー[パワースター]")) {
@@ -65,7 +63,7 @@ void ExterminationSwitch::init(const JMapInfoIter &rIter) {
     }
 
     if (mShowCounter) {
-        MR::createDestroyCounter(mObjects->mObjectCount);
+        MR::createDestroyCounter(getObjectCount());
         MR::validateDestroyCounter();
     }
 
@@ -78,26 +76,59 @@ void ExterminationSwitch::init(const JMapInfoIter &rIter) {
 
 void ExterminationSwitch::exeWatching() {
     if (MR::isStep(this, 60)) {
-        for (s32 i = 0; i < mObjects->mObjectCount; i++) {
+        for (s32 i = 0; i < getObjectCount(); i++) {
             MR::isDead(mObjects->getActor(i));
         }
     }
 
-    /*
-    r29: this
-    r30: i
-    r31: numDeadObjects
-    */
+    s32 numObjectsRemaining = 0;
 
-    s32 numDestroyedObjects = 0;
-
-    for (s32 i = 0; i < mObjects->mObjectCount; i++) {
-        if (MR::isDead(mObjects->getActor(i))) {
-            numDestroyedObjects++;
+    for (s32 i = 0; i < getObjectCount(); i++) {
+        if (!MR::isDead(mObjects->getActor(i))) {
+            numObjectsRemaining++;
         }
     }
 
     if (mShowCounter) {
-        MR::fn_8005A310(mObjects->mObjectCount - numDestroyedObjects);
+        MR::fn_8005A310(getObjectCount() - numObjectsRemaining);
+    }
+
+    if (numObjectsRemaining > 0) {
+        return;
+    }
+
+    if (_94 == 1) {
+        if (!MR::isPlayerDead()) {
+            MR::startActionSound(this, "CompleteInstant");
+        }
+
+        MR::fn_80024F50();
+        setNerve(GET_NERVE(ExterminationSwitch, ExterminationSwitchNrvAppearStar));
+    } else if (_94 == 0) {
+        setNerve(GET_NERVE(ExterminationSwitch, ExterminationSwitchNrvSwitchOn));
+    }
+}
+
+void ExterminationSwitch::exeAppear() {
+    if (MR::isFirstStep(this)) {
+        for (s32 i = 0; i < getObjectCount(); i++) {
+            MR::isDead(mObjects->getActor(i));
+        }
+    }
+
+    setNerve(GET_NERVE(ExterminationSwitch, ExterminationSwitchNrvWatching));
+}
+
+void ExterminationSwitch::exeAppearStar() {
+    if (MR::isGreaterEqualStep(this, mActivationDelay)) {
+        MR::requestAppearPowerStar(this);
+        kill();
+    }
+}
+
+void ExterminationSwitch::exeSwitchOn() {
+    if (MR::isValidSwitchA(this) && MR::isGreaterEqualStep(this, mActivationDelay)) {
+        MR::onSwitchA(this);
+        kill();
     }
 }

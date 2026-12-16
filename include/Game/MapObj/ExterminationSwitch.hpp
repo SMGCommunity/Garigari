@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/LiveActor/LiveActor.hpp"
+#include "Game/LiveActor/LiveActorGroup.hpp"
 #include <decomp.h>
 
 class LiveActorGroup;
@@ -20,6 +21,10 @@ public:
     void exeAppear();
     void exeAppearStar();
     void exeSwitchOn();
+
+    s32 getObjectCount() {
+        return mObjects->mObjectCount;
+    }
 
     /// @brief A pointer to the group of objects linked to the extermination switch.
     /* 0x90 */ LiveActorGroup* mObjects;

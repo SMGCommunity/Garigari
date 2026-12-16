@@ -21,4 +21,5 @@ namespace MR {
     void deactivateDefaultGameLayout();
     void createDestroyCounter(s32);
     void validateDestroyCounter();
+    void fn_8005A310(s32);
 };  // namespace MR
