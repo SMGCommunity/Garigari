@@ -2,13 +2,21 @@
 
 #include "Game/LiveActor/LiveActor.hpp"
 #include "Game/LiveActor/LiveActorGroup.hpp"
-#include <decomp.h>
 
 class LiveActorGroup;
 
 /// @brief A controller that activates a switch once all linked and compatible objects have been killed.
 class ExterminationSwitch : public LiveActor {
 public:
+    /// @brief The identifier of a behavior that will occur once all an `ExterminationSwitch`'s objects have been killed.
+    enum OnActivate {
+        /// @brief When the `ExterminationSwitch` is activated, Switch A will be turned on.
+        /* 0x0 */ OnActivate_OnSwitchA,
+        
+        /// @brief When the `ExterminationSwitch` is activated, a Power Star will appear.
+        /* 0x1 */ OnActivate_AppearPowerStar,
+    };
+    
     /// @brief Creates a new `ExterminationSwitch`.
     /// @param pName A pointer to the null-terminated name of the object.
     ExterminationSwitch(const char* pName);
@@ -29,9 +37,10 @@ public:
     /// @brief A pointer to the group of objects linked to the extermination switch.
     /* 0x90 */ LiveActorGroup* mObjects;
 
-    /* 0x94 */ unk4_t _94;
+    /// @brief Determines what happens when the extermination switch is activated. 
+    /* 0x94 */ OnActivate mOnActivate;
 
-    /// @brief The delay until the switch gets activated. Default is 0.
+    /// @brief The delay until the extermination switch gets activated. Default is 0.
     /* 0x98 */ s32 mActivationDelay;
 
     /// @brief If `true`, the counter layout will be shown; if `false`, it will be hidden.

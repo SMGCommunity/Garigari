@@ -11,22 +11,21 @@
 #include "Game/Util/SceneUtil.hpp"
 #include "Game/Util/ScreenUtil.hpp"
 #include "Game/Util/StringUtil.hpp"
-#include <decomp.h>
 
 namespace NrvExterminationSwitch {
     NEW_NERVE(ExterminationSwitchNrvAppear, ExterminationSwitch, Appear);
     NEW_NERVE(ExterminationSwitchNrvWatching, ExterminationSwitch, Watching);
     NEW_NERVE(ExterminationSwitchNrvAppearStar, ExterminationSwitch, AppearStar);
     NEW_NERVE(ExterminationSwitchNrvSwitchOn, ExterminationSwitch, SwitchOn);
-};
+};  // namespace NrvExterminationSwitch
 
-ExterminationSwitch::ExterminationSwitch(const char* pName) : LiveActor(pName), _94(), mActivationDelay(), mShowCounter() {
+ExterminationSwitch::ExterminationSwitch(const char* pName) : LiveActor(pName), mOnActivate(), mActivationDelay(), mShowCounter() {
     if (MR::isEqualString(pName, "全滅監視チェッカー[パワースター]")) {
-        _94 = 1;
+        mOnActivate = OnActivate_AppearPowerStar;
     }
 }
 
-void ExterminationSwitch::init(const JMapInfoIter &rIter) {
+void ExterminationSwitch::init(const JMapInfoIter& rIter) {
     MR::connectToSceneMapObjMovement(this);
 
     s32 childObjNum = MR::getChildObjNum(rIter);
@@ -34,7 +33,7 @@ void ExterminationSwitch::init(const JMapInfoIter &rIter) {
     mObjects = new LiveActorGroup("全滅アクター", childObjNum);
 
     for (s32 i = 0; i < childObjNum; i++) {
-        mObjects->registerActor(static_cast<LiveActor*>(NameObjFactory::initChildObj(rIter, i)));
+        mObjects->registerActor(static_cast< LiveActor* >(NameObjFactory::initChildObj(rIter, i)));
     }
 
     MR::invalidateClipping(this);
@@ -46,7 +45,7 @@ void ExterminationSwitch::init(const JMapInfoIter &rIter) {
 
     MR::getJMapInfoArg1NoInit(rIter, &mActivationDelay);
 
-    if (_94 == 1) {
+    if (mOnActivate == OnActivate_AppearPowerStar) {
         mShowCounter = true;
         mActivationDelay = 105;
 
@@ -58,7 +57,7 @@ void ExterminationSwitch::init(const JMapInfoIter &rIter) {
         }
 
         MR::declarePowerStar(this, arg0);
-    } else if (_94 == 0) {
+    } else if (mOnActivate == OnActivate_OnSwitchA) {
         MR::initUseStageSwitchWriteA(this, rIter);
     }
 
@@ -97,14 +96,14 @@ void ExterminationSwitch::exeWatching() {
         return;
     }
 
-    if (_94 == 1) {
+    if (mOnActivate == OnActivate_AppearPowerStar) {
         if (!MR::isPlayerDead()) {
             MR::startActionSound(this, "CompleteInstant");
         }
 
         MR::fn_80024F50();
         setNerve(GET_NERVE(ExterminationSwitch, ExterminationSwitchNrvAppearStar));
-    } else if (_94 == 0) {
+    } else if (mOnActivate == OnActivate_OnSwitchA) {
         setNerve(GET_NERVE(ExterminationSwitch, ExterminationSwitchNrvSwitchOn));
     }
 }
