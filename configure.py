@@ -2170,7 +2170,7 @@ config.libs = [
             Object(NonMatching, "Game/Screen/CopyFilterNegater.cpp"),
             Object(NonMatching, "Game/Screen/CounterLayoutAppearer.cpp"),
             Object(NonMatching, "Game/Screen/CounterLayoutController.cpp"),
-            Object(NonMatching, "Game/Screen/CountUpPaneRumbler.cpp"),
+            Object(Matching, "Game/Screen/CountUpPaneRumbler.cpp"),
             Object(NonMatching, "Game/Screen/CustomTagProcessor.cpp"),
             Object(NonMatching, "Game/Screen/MessageEditorMessageTag.cpp"),
             Object(NonMatching, "Game/Screen/MessageTagSkipTagProcessor.cpp"),

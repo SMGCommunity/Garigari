@@ -1,9 +1,10 @@
 #pragma once
 
+#include <JSystem/JGeometry/TVec.hpp>
 #include <revolution.h>
-#include <decomp.h>
 
 class LayoutActor;
+class RumbleCalculator;
 
 class CountUpPaneRumbler {
 public:
@@ -12,9 +13,9 @@ public:
     void update();
     void start();
     void reset();
-    bool isRumbling();
+    bool isRumbling() const;
     void connectPane(LayoutActor*, const char*);
 
-    /* 0x0 */ unk4_t _0;
-    /* 0x4 */ f32 _4;
+    /* 0x0 */ RumbleCalculator* mRumbleCalculator;
+    /* 0x4 */ TVec2f mPosition;
 };
