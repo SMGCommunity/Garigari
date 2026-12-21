@@ -12,11 +12,11 @@ public:
     enum OnActivate {
         /// @brief When the `ExterminationSwitch` is activated, Switch A will be turned on.
         /* 0x0 */ OnActivate_OnSwitchA,
-        
+
         /// @brief When the `ExterminationSwitch` is activated, a Power Star will appear.
         /* 0x1 */ OnActivate_AppearPowerStar,
     };
-    
+
     /// @brief Creates a new `ExterminationSwitch`.
     /// @param pName A pointer to the null-terminated name of the object.
     ExterminationSwitch(const char* pName);
@@ -25,11 +25,20 @@ public:
     /// @param rIter An iterator over some `JMapInfo` related to the object.
     virtual void init(const JMapInfoIter& rIter);
 
+    /// @brief Continuously updates the number of remaining objects.
     void exeWatching();
+
+    /// @brief Immediately sets the switch to its "watching" state.
     void exeAppear();
+
+    /// @brief Requests that a Power Star appear and kills the extermination switch.
     void exeAppearStar();
+
+    /// @brief Turns on Switch A and kills the extermination switch.
     void exeSwitchOn();
 
+    /// @brief Returns the number of objects linked to the extermination switch.
+    /// @return The number of objects linked to the extermination switch.
     s32 getObjectCount() {
         return mObjects->mObjectCount;
     }
@@ -37,7 +46,7 @@ public:
     /// @brief A pointer to the group of objects linked to the extermination switch.
     /* 0x90 */ LiveActorGroup* mObjects;
 
-    /// @brief Determines what happens when the extermination switch is activated. 
+    /// @brief Determines what happens when the extermination switch is activated.
     /* 0x94 */ OnActivate mOnActivate;
 
     /// @brief The delay until the extermination switch gets activated. Default is 0.
