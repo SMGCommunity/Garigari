@@ -245,6 +245,7 @@ namespace MR {
     void startHitReaction(LiveActor* pActor, const char* pName);
 
     void startBreakReaction(LiveActor* pActor);
+    void startDeathReaction(LiveActor* pActor);
 
     LiveActorGroup* joinToGroup(LiveActor* pActor, const char* pGroupName);
     LiveActorGroup* joinToGroupArray(LiveActor* pActor, const JMapInfoIter& rIter, const char* pGroupName, s32 size);
