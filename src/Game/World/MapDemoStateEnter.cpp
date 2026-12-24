@@ -25,8 +25,8 @@ void MapDemoStateEnter::init() {
 
 void MapDemoStateEnter::appear() {
     mIsDead = false;
-    fn_804E1590(mHost, "Wait");
-    fn_804E1740(mHost, -1, 0);
+    fn_804E1590(getHost(), "Wait");
+    fn_804E1740(getHost(), -1, 0);
 
     MR::openSystemWipeWhiteFade();
 
@@ -34,7 +34,7 @@ void MapDemoStateEnter::appear() {
 }
 
 void MapDemoStateEnter::kill() {
-    fn_804E1740(mHost, -1, -1);
+    fn_804E1740(getHost(), -1, -1);
     mIsDead = true;
 }
 

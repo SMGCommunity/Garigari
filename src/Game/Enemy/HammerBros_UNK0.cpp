@@ -31,13 +31,13 @@ HammerBrosStateJump::HammerBrosStateJump(BrosBase* pOwner)
 
 void HammerBrosStateJump::init() {
     initNerve(GET_NERVE(HammerBrosStateJump, HammerBrosStateJumpNrvJumpStart));
-    _18 = mHost->mPosition;
+    _18 = getHost()->mPosition;
     kill();
 }
 
 void HammerBrosStateJump::appear() {
     ActorStateBase< BrosBase >::appear();
-    mHost->startFaceCtrl();
+    getHost()->startFaceCtrl();
     setNerve(GET_NERVE(HammerBrosStateJump, HammerBrosStateJumpNrvJumpStart));
     _3C = TVec3f(0.0f, 0.0f, 1.0f);
     _48 = TVec3f(0.0f);
@@ -45,9 +45,9 @@ void HammerBrosStateJump::appear() {
 
 void HammerBrosStateJump::exeJumpStart() {
     if (MR::isFirstStep(this)) {
-        MR::startAction(mHost, "JumpStart");
+        MR::startAction(getHost(), "JumpStart");
     }
-    if (MR::isStep(this, sStateJumpStepA) && mHost->mHasStartDelay) {
+    if (MR::isStep(this, sStateJumpStepA) && getHost()->mHasStartDelay) {
         // TODO: Unknown function call
     }
     if (MR::isStep(this, sStateJumpStepB)) {
@@ -55,8 +55,8 @@ void HammerBrosStateJump::exeJumpStart() {
         // Unknown function call
         TVec3f grav(0.0f);
         TVec3f grav2(0.0f);
-        MR::calcGravityVector(mHost, _24, &grav, nullptr, 0);
-        MR::calcGravityVector(mHost, _30, &grav2, nullptr, 0);
+        MR::calcGravityVector(getHost(), _24, &grav, nullptr, 0);
+        MR::calcGravityVector(getHost(), _30, &grav2, nullptr, 0);
         TVec3f map(0.0f);
         if (!MR::getFirstPolyOnLineToMap(&map, nullptr, grav * 1000.0f, grav * 500.0f)) {
             map = _24;
@@ -80,7 +80,7 @@ void HammerBrosStateJump::exeJumpStart() {
         }
     }
 
-    if (MR::isActionEnd(mHost)) {
+    if (MR::isActionEnd(getHost())) {
         setNerve(GET_NERVE(HammerBrosStateJump, HammerBrosStateJumpNrvJump));
     }
 }

@@ -49,7 +49,7 @@ void MapDemoStateWarn::init() {
     mTalkMessageCtrlArray = new TalkMessageCtrl*[6];
 
     for (s32 i = 0; i < 6; i++) {
-        mTalkMessageCtrlArray[i] = MR::createTalkCtrlDirect(fn_804E15A0(mHost), ::sGrandGalaxyMapMessages[i], TVec3f(0.0f, 0.0f, 0.0f), nullptr);
+        mTalkMessageCtrlArray[i] = MR::createTalkCtrlDirect(fn_804E15A0(getHost()), ::sGrandGalaxyMapMessages[i], TVec3f(0.0f, 0.0f, 0.0f), nullptr);
     }
 
     mIsDead = true;
@@ -60,11 +60,11 @@ void MapDemoStateWarn::appear() {
 
     setNerve(GET_NERVE(MapDemoStateWarn, MapDemoStateWarnNrv1));
 
-    fn_804DFE90(mHost);
+    fn_804DFE90(getHost());
 }
 
 void MapDemoStateWarn::kill() {
-    fn_804DFEA0(mHost);
+    fn_804DFEA0(getHost());
 
     MR::deactivateDefaultGameLayout();
 
@@ -111,17 +111,17 @@ bool MapDemoStateWarn::fn_804E29D0() {
 
 void MapDemoStateWarn::exeNerve1() {
     if (MR::isFirstStep(this)) {
-        fn_804E15B0(mHost);
+        fn_804E15B0(getHost());
     }
 
-    if (!fn_804E15E0(mHost)) {
+    if (!fn_804E15E0(getHost())) {
         setNerve(GET_NERVE(MapDemoStateWarn, MapDemoStateWarnNrv3));
     }
 }
 
 void MapDemoStateWarn::exeNerve2() {
     if (MR::isFirstStep(this)) {
-        fn_804E15C0(mHost);
+        fn_804E15C0(getHost());
     }
 
     if (MR::tryTalkForceWithoutDemoAtEnd(mTalkMessageCtrlArray[mWorldId])) {
@@ -131,10 +131,10 @@ void MapDemoStateWarn::exeNerve2() {
 
 void MapDemoStateWarn::exeNerve3() {
     if (MR::isFirstStep(this)) {
-        fn_804E15D0(mHost);
+        fn_804E15D0(getHost());
     }
 
-    if (!fn_804E15F0(mHost)) {
+    if (!fn_804E15F0(getHost())) {
         kill();
     }
 }

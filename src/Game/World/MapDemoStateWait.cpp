@@ -29,12 +29,12 @@ void MapDemoStateWait::init() {
 void MapDemoStateWait::appear() {
     mIsDead = false;
 
-    fn_804E1740(mHost, -1, -1);
+    fn_804E1740(getHost(), -1, -1);
 
     setNerve(GET_NERVE(MapDemoStateWait, MapDemoStateWaitNrv1));
 
-    _10 = fn_804E1DA0(mHost);
-    fn_804E1DF0(mHost, _10);
+    _10 = fn_804E1DA0(getHost());
+    fn_804E1DF0(getHost(), _10);
 }
 
 void MapDemoStateWait::kill() {
@@ -43,12 +43,12 @@ void MapDemoStateWait::kill() {
 
 void MapDemoStateWait::exeNerve1() {
     if (_10 > 0) {
-        fn_804E1E10(mHost);
+        fn_804E1E10(getHost());
     }
 
-    s32 val = fn_804E1D90(mHost);
+    s32 val = fn_804E1D90(getHost());
     if (val != 0) {
-        fn_804E1E00(mHost, val);
+        fn_804E1E00(getHost(), val);
     }
 
     mWaitTime = MR::max(mWaitTime - 1, 0);
@@ -56,7 +56,7 @@ void MapDemoStateWait::exeNerve1() {
 
 void MapDemoStateWait::fn_804E26F0(s32 val) {
     if (mWaitTime == 0) {
-        fn_804F2ED0(fn_804DFD30(mHost), val);
+        fn_804F2ED0(fn_804DFD30(getHost()), val);
     }
 
     _14 = val;
@@ -65,7 +65,7 @@ void MapDemoStateWait::fn_804E26F0(s32 val) {
 
 void MapDemoStateWait::fn_804E2750() {
     if (mWaitTime != 0) {
-        fn_804F2F00(fn_804DFD30(mHost), _14);
+        fn_804F2F00(fn_804DFD30(getHost()), _14);
     }
 
     _14 = -1;

@@ -14,7 +14,7 @@ namespace NrvActorStateDemoAppearance {
 ActorStateDemoAppearance::ActorStateDemoAppearance(LiveActor* pHost, const JMapInfoIter& rIter, const char* pActionName)
     : ActorStateBase< LiveActor >("デモ出現状態", pHost), mCameraInfo(), mActionName(pActionName), mCameraTime(-1), _1C(-1), mIsInitCamera(), _21() {
     initNerve(GET_NERVE(ActorStateDemoAppearance, ActorStateDemoAppearanceNrvAppear));
-    mIsInitCamera = MR::initMultiActorCamera(mHost, rIter, &mCameraInfo, "出現デモカメラ");
+    mIsInitCamera = MR::initMultiActorCamera(getHost(), rIter, &mCameraInfo, "出現デモカメラ");
 }
 
 void ActorStateDemoAppearance::appear() {
@@ -22,14 +22,14 @@ void ActorStateDemoAppearance::appear() {
 
     if (mIsInitCamera) {
         setNerve(GET_NERVE(ActorStateDemoAppearance, ActorStateDemoAppearanceNrvAppear));
-        mCameraTime = MR::getMultiActorCameraFrames(mHost, mCameraInfo, "出現デモカメラ");
+        mCameraTime = MR::getMultiActorCameraFrames(getHost(), mCameraInfo, "出現デモカメラ");
 
         if (mCameraTime <= 0) {
             mCameraTime = 120;
         }
     } else {
         if (mActionName != nullptr) {
-            MR::startAction(mHost, mActionName);
+            MR::startAction(getHost(), mActionName);
         }
 
         setNerve(GET_NERVE(ActorStateDemoAppearance, ActorStateDemoAppearanceNrvWait));
@@ -37,12 +37,12 @@ void ActorStateDemoAppearance::appear() {
 }
 
 void ActorStateDemoAppearance::exeAppear() {
-    if (MR::tryStartDemo(mHost, "出現デモ")) {
+    if (MR::tryStartDemo(getHost(), "出現デモ")) {
         setNerve(GET_NERVE(ActorStateDemoAppearance, ActorStateDemoAppearanceNrvWait));
-        MR::startMultiActorCameraTargetSelf(mHost, mCameraInfo, "出現デモカメラ", -1);
+        MR::startMultiActorCameraTargetSelf(getHost(), mCameraInfo, "出現デモカメラ", -1);
 
         if (mActionName != nullptr) {
-            MR::startAction(mHost, mActionName);
+            MR::startAction(getHost(), mActionName);
         }
     }
 }
@@ -50,8 +50,8 @@ void ActorStateDemoAppearance::exeAppear() {
 void ActorStateDemoAppearance::exeWait() {
     if (isDemoEnd()) {
         if (mIsInitCamera) {
-            MR::endMultiActorCamera(mHost, mCameraInfo, "出現デモカメラ", false, -1);
-            MR::endDemo(mHost, "出現デモ");
+            MR::endMultiActorCamera(getHost(), mCameraInfo, "出現デモカメラ", false, -1);
+            MR::endDemo(getHost(), "出現デモ");
         }
 
         kill();
@@ -60,7 +60,7 @@ void ActorStateDemoAppearance::exeWait() {
 
 bool ActorStateDemoAppearance::isDemoEnd() const {
     if (_21) {
-        return MR::isActionEnd(mHost);
+        return MR::isActionEnd(getHost());
     }
 
     if (_1C > 0) {

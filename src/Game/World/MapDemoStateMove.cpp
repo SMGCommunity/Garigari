@@ -24,9 +24,9 @@ void MapDemoStateMove::init() {
 
 void MapDemoStateMove::kill() {
     if (isNerve(GET_NERVE(MapDemoStateMove, MapDemoStateMoveNrv1))) {
-        fn_804E1BE0(mHost);
+        fn_804E1BE0(getHost());
     } else {
-        fn_804E1C60(mHost);
+        fn_804E1C60(getHost());
     }
 
     mIsDead = true;
