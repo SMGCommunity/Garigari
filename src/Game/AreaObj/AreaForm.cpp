@@ -130,7 +130,7 @@ void AreaFormCube::calcWorldMtx(TPos3f* pPos) const {
     }
 }
 
-AreaFormSphere::AreaFormSphere() : mTranslation(0.0f), mRadius(0.0f), mUp(0.0f, 1.0f, 0.0f), mFront(0.0f, 0.0f, 1.0f) {
+AreaFormSphere::AreaFormSphere() : mTranslation(0.0f, 0.0f, 0.0f), mRadius(0.0f), mUp(0.0f, 1.0f, 0.0f), mFront(0.0f, 0.0f, 1.0f) {
 }
 
 void AreaFormSphere::init(const JMapInfoIter& rIter) {
