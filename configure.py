@@ -1595,7 +1595,7 @@ config.libs = [
             Object(NonMatching, "Game/MapObj/ElectricRailHolder.cpp"),
             Object(NonMatching, "Game/MapObj/ElectricRailMoving.cpp"),
             Object(Matching, "Game/MapObj/ExterminationCheckerWoodBox.cpp"),
-            Object(NonMatching, "Game/MapObj/ExterminationSwitch.cpp"),
+            Object(Matching, "Game/MapObj/ExterminationSwitch.cpp"),
             Object(Matching, "Game/MapObj/ExterminationWoodBoxFlagHolder.cpp"),
             Object(NonMatching, "Game/MapObj/FallDownBridge.cpp"),
             Object(NonMatching, "Game/MapObj/FallDownWall.cpp"),
