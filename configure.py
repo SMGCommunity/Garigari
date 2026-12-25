@@ -702,7 +702,7 @@ config.libs = [
             Object(NonMatching, "Game/AreaObj/LightArea.cpp"),
             Object(NonMatching, "Game/AreaObj/LightAreaHolder.cpp"),
             Object(NonMatching, "Game/AreaObj/MercatorTransformCube.cpp"),
-            Object(NonMatching, "Game/AreaObj/MessageArea.cpp"),
+            Object(Matching, "Game/AreaObj/MessageArea.cpp"),
             Object(NonMatching, "Game/AreaObj/MorphSwitchArea.cpp"),
             Object(NonMatching, "Game/AreaObj/PostFogArea.cpp"),
             Object(NonMatching, "Game/AreaObj/PostOutlineArea.cpp"),
