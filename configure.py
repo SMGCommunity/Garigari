@@ -718,7 +718,7 @@ config.libs = [
             Object(NonMatching, "Game/AreaObj/SwitchArea.cpp"),
             Object(NonMatching, "Game/AreaObj/ViewGroupCtrlArea.cpp"),
             Object(NonMatching, "Game/AreaObj/WarpCube.cpp"),
-            Object(NonMatching, "Game/AreaObj/WaterArea.cpp"),
+            Object(Matching, "Game/AreaObj/WaterArea.cpp"),
             Object(NonMatching, "Game/AreaObj/YoshiEatGuidanceArea.cpp"),
         ],
     ),
