@@ -693,7 +693,7 @@ config.libs = [
             Object(NonMatching, "Game/AreaObj/CancelBeeMorphArea.cpp"),
             Object(NonMatching, "Game/AreaObj/ClipDrawArea.cpp"),
             Object(NonMatching, "Game/AreaObj/CollisionArea.cpp"),
-            Object(NonMatching, "Game/AreaObj/CubeCameraArea.cpp"),
+            Object(Matching, "Game/AreaObj/CubeCameraArea.cpp"),
             Object(NonMatching, "Game/AreaObj/CumulativeTimerSwitchArea.cpp"),
             Object(NonMatching, "Game/AreaObj/DeathArea.cpp"),
             Object(NonMatching, "Game/AreaObj/DepthOfFieldArea.cpp"),
